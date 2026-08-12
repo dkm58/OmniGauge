@@ -1,0 +1,32 @@
+[package]
+name = "clawrig"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal Rust coding agent: Rig (LLM + tools) + teloxide (Telegram) + tiny axum web UI. Runs in ~512 MB."
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+dotenvy = "0.15"
+futures = "0.3"
+# Rig is split in two crates since 0.41: rig-core owns the provider-agnostic
+# contracts (completion models, messages, streaming), rig-agent owns the classic
+# agent/tool runtime (AgentBuilder, Tool trait, agent loop).
+rig-agent = "0.41"
+rig-core = "0.41"
+rusqlite = { version = "0.40", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+teloxide = { version = "0.17", default-features = false, features = ["rustls"] }
+tokio = { version = "1", features = ["macros", "rt", "net", "process", "signal", "time", "sync", "io-util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+# Small binary, low memory: the whole point of this project.
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
